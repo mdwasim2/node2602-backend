@@ -1,0 +1,24 @@
+{
+  "name": "node2602-backend",
+  "version": "1.0.0",
+  "description": "🛒 E-Commerce Platform – Backend",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "nodemon src/server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mdwasim2/node2602-backend.git"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/mdwasim2/node2602-backend/issues"
+  },
+  "homepage": "https://github.com/mdwasim2/node2602-backend#readme",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "nodemon": "^3.1.14"
+  }
+}
