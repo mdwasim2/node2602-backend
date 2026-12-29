@@ -2,6 +2,8 @@ const User = require("../models/user.model");
 const apiResponse = require("../utils/ApiResponse");
 
 const isAuthenticated = async (req, res, next) => {
+
+
   try {
     if (!req.session || !req.session.userId) {
       return apiResponse(res, 401, "Unauthorized. Please login first");

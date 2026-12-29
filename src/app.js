@@ -12,7 +12,9 @@ app.use(express.json());
 app.use(sessionConfig);
 
 const authRoutes = require("./routes/auth.routes");
+const categoryRoutes = require("./routes/category.routes")
 app.use("/api/auth", authRoutes);
+app.use("/api/category", categoryRoutes);
 
 const errorMiddleware = require("./middlewares/error.middleware");
 app.use((req, res) => {
