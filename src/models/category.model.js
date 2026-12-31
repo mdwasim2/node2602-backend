@@ -30,6 +30,12 @@ const categorySchema = new mongoose.Schema(
         ref: "Product",
       },
     ],
+    subcategories: [
+      {
+        type: mongoose.Schema.Types.ObjectId, 
+        ref: "Subcategory",
+      },
+    ],
   },
   {
     timestamps: true,

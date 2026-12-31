@@ -17,11 +17,6 @@ const isAdmin = require("../middlewares/admin.middleware");
 
 // Public routes
 router.post("/signup", signUpController);
-
-
-
-
-
 router.post("/verify-otp", verifyOtpController);
 router.post("/resend-otp", resendOtpController);
 router.post("/signin", signinController);

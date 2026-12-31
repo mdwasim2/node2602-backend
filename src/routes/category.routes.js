@@ -16,11 +16,11 @@ const isAdmin = require("../middlewares/admin.middleware");
 
 // Public routes
 router.get("/", getAllCategoriesController);
-router.get("/:id", getSingleCategoryController);
+router.get("/:slug", getSingleCategoryController);
 
 // Admin protected routes
 router.post(
-  "/create-category",
+  "/",
   isAuthenticated,
   isAdmin,
   createCategoryController

@@ -1,4 +1,4 @@
-const slugify = require('slugify')
+const slugify = require("slugify");
 const Category = require("../models/category.model");
 const Subcategory = require("../models/subcategory.model");
 
@@ -16,11 +16,11 @@ exports.createCategoryController = asyncHandler(async (req, res) => {
     name: name.trim(),
   });
 
-  let slug = slugify(name ,{
-    replacement: '-',
+  let slug = slugify(name, {
+    replacement: "-",
     lower: true,
-    trim: true    
-  })
+    trim: true,
+  });
 
   if (existingCategory) {
     return apiResponse(res, 409, "Category already exists");
@@ -30,64 +30,66 @@ exports.createCategoryController = asyncHandler(async (req, res) => {
     name: name.trim(),
     image: image || "",
     isActive: isActive ?? true,
-    slug
+    slug,
   });
 
-  return apiResponse(
-    res,
-    201,
-    "Category created successfully",
-    category
-  );
+  return apiResponse(res, 201, "Category created successfully", category);
 });
-
 
 // GET ALL CATEGORIES
 exports.getAllCategoriesController = asyncHandler(async (req, res) => {
- 
-    let categories = await Category.find({}).select("name slug image")
+  let categories = await Category.find({}).select("name slug image").populate({
+    path: "subcategories",
+    select: "name slug",
+  });
+  let categorydata = [];
 
-  return apiResponse(
-    res,
-    200,
-    "Categories fetched successfully",
-    {
-      categories
-     
-    }
-  );
+  categories.forEach((category) => {
+    categorydata.push({
+      id: category._id, 
+      name: category.name,
+      slug: category.slug,
+      image: category.image,
+      subcategories: category.subcategories.map((subcategory) => ({
+        id: subcategory._id,
+        name: subcategory.name,
+        slug: subcategory.slug,
+      })),
+    });
+  });
+
+  return apiResponse(res, 200, "Categories fetched successfully", {
+    categories : categorydata,
+  });
 });
-
 
 // GET SINGLE CATEGORY
 exports.getSingleCategoryController = asyncHandler(async (req, res) => {
-  const { id } = req.params;
+  const { slug } = req.params;
 
-  if (!require("mongoose").isValidObjectId(id)) {
-    return apiResponse(res, 400, "Invalid category ID");
-  }
 
-  const category = await Category.findById(id)
-    .populate("subcategories")
-    .populate("products");
+
+  const category = await Category.findOne({ slug });
+
+
+  let categorydata = {
+    id: category._id,
+    name: category.name,  
+    image : category.image,
+    slug : category.slug,
+  };
 
   if (!category) {
     return apiResponse(res, 404, "Category not found");
   }
 
-  return apiResponse(
-    res,
-    200,
-    "Category fetched successfully",
-    category
-  );
+  return apiResponse(res, 200, "Category fetched successfully", categorydata);
 });
-
 
 // UPDATE CATEGORY
 exports.updateCategoryController = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  const { categoryName, categoryImage, isActive } = req.body;
+  const { name, image, isActive } = req.body;
 
   if (!require("mongoose").isValidObjectId(id)) {
     return apiResponse(res, 400, "Invalid category ID");
@@ -99,27 +101,32 @@ exports.updateCategoryController = asyncHandler(async (req, res) => {
     return apiResponse(res, 404, "Category not found");
   }
 
-  if (categoryName !== undefined) {
-    const normalizedName = categoryName.trim();
+  if (name !== undefined) {
+    const normalizedName = name.trim();
 
     if (!normalizedName) {
       return apiResponse(res, 400, "Category name cannot be empty");
     }
+    let slug = slugify(name, {
+      replacement: "-",
+      lower: true,
+      trim: true,
+    });
 
     const existingCategory = await Category.findOne({
-      categoryName: normalizedName,
+      name: normalizedName,
       _id: { $ne: id },
     });
 
     if (existingCategory) {
       return apiResponse(res, 409, "Category name already exists");
     }
-
-    category.categoryName = normalizedName;
+    category.slug = slug;
+    category.name = normalizedName;
   }
 
-  if (categoryImage !== undefined) {
-    category.categoryImage = categoryImage;
+  if (image !== undefined) {
+    category.image = image;
   }
 
   if (isActive !== undefined) {
@@ -128,14 +135,8 @@ exports.updateCategoryController = asyncHandler(async (req, res) => {
 
   await category.save();
 
-  return apiResponse(
-    res,
-    200,
-    "Category updated successfully",
-    category
-  );
+  return apiResponse(res, 200, "Category updated successfully", category);
 });
-
 
 // DELETE CATEGORY
 exports.deleteCategoryController = asyncHandler(async (req, res) => {
@@ -159,19 +160,14 @@ exports.deleteCategoryController = asyncHandler(async (req, res) => {
     return apiResponse(
       res,
       400,
-      "Cannot delete category. Please delete its subcategories first."
+      "Cannot delete category. Please delete its subcategories first.",
     );
   }
 
   await Category.findByIdAndDelete(id);
 
-  return apiResponse(
-    res,
-    200,
-    "Category deleted successfully"
-  );
+  return apiResponse(res, 200, "Category deleted successfully");
 });
-
 
 // TOGGLE CATEGORY STATUS
 exports.toggleCategoryStatusController = asyncHandler(async (req, res) => {
@@ -197,8 +193,9 @@ exports.toggleCategoryStatusController = asyncHandler(async (req, res) => {
     `Category ${category.isActive ? "activated" : "deactivated"} successfully`,
     {
       id: category._id,
-      categoryName: category.categoryName,
+      name: category.name,
+      image: category.image,
       isActive: category.isActive,
-    }
+    },
   );
 });

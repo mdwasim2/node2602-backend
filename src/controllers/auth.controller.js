@@ -120,7 +120,6 @@ exports.resendOtpController = asyncHandler(async (req, res) => {
   return apiResponse(res, 200, "A new OTP has been sent successfully");
 });
 exports.signinController = asyncHandler(async (req, res) => {
-  console.log("test")
   const { email, password } = req.body;
   if (!email || !password) {
     return apiResponse(res, 400, "Email and password are required");
